@@ -2,8 +2,22 @@ using Kart.Notification.Domain.Enums;
 
 namespace Kart.Notification.Application.Common.Interfaces;
 
-/// <summary>Everything a channel adapter needs to attempt one physical send — deliberately thin, no PII beyond the opaque `userId` reference (database-design.md's PII classification: delivery addresses are resolved inside the adapter's own lookup, never persisted to this schema).</summary>
-public sealed record NotificationDeliveryContext(Guid EventId, Guid UserId, string TriggeringEventType, string Category);
+/// <summary>
+/// Everything a channel adapter needs to attempt one physical send — deliberately thin, no PII
+/// beyond the opaque `userId` reference (database-design.md's PII classification: delivery
+/// addresses are resolved inside the adapter's own lookup, never persisted to this schema).
+/// <see cref="SecureContent"/> is the one deliberate exception: a handful of triggering events
+/// (OtpCodeRequested, PasswordResetRequested) carry a short-lived secret the user must receive
+/// verbatim (a one-time code, a reset link) that no lookup could ever reconstruct — passed through
+/// in memory for this one request/consume cycle only, never written to notification_attempts or
+/// any other durable store here.
+/// </summary>
+public sealed record NotificationDeliveryContext(
+    Guid EventId,
+    Guid UserId,
+    string TriggeringEventType,
+    string Category,
+    IReadOnlyDictionary<string, string>? SecureContent = null);
 
 public enum ChannelDeliveryStatus
 {

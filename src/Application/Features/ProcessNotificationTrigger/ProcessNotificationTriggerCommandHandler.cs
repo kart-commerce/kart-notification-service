@@ -52,7 +52,7 @@ public sealed class ProcessNotificationTriggerCommandHandler(
 
             // outcome == Pending: attempt physical delivery.
             var adapter = adapterFactory.Resolve(channel);
-            var deliveryContext = new NotificationDeliveryContext(request.EventId, request.UserId, request.TriggeringEventType, definition.Category);
+            var deliveryContext = new NotificationDeliveryContext(request.EventId, request.UserId, request.TriggeringEventType, definition.Category, request.SecureContent);
             var deliveryResult = await adapter.SendAsync(deliveryContext, cancellationToken);
 
             if (deliveryResult.Status == ChannelDeliveryStatus.Sent)

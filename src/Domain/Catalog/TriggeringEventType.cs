@@ -22,4 +22,10 @@ public static class TriggeringEventType
     public const string UserRegistered = "UserRegistered";
     public const string WishlistPriceAlertTriggered = "WishlistPriceAlertTriggered";
     public const string UserNotificationPreferenceUpdated = "UserNotificationPreferenceUpdated";
+
+    // Added for the User Registration, Login & Authentication Journey flow build — identity-service
+    // publishes both to identity.exchange, sharing notification.identity-events.queue with
+    // UserRegistered (per that queue's manifest bindings).
+    public const string OtpCodeRequested = "OtpCodeRequested";
+    public const string PasswordResetRequested = "PasswordResetRequested";
 }

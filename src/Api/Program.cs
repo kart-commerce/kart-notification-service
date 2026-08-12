@@ -2,10 +2,13 @@ using Kart.Notification.Api;
 using Kart.Notification.Api.HealthChecks;
 using Kart.Notification.Application;
 using Kart.Notification.Infrastructure;
+using Kart.Notification.Infrastructure.Observability;
 using Kart.Shared.Configuration;
 using Kart.Shared.ErrorHandling;
 using Kart.Shared.Observability;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.DependencyInjection;
+using OpenTelemetry.Trace;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +21,17 @@ builder.AddKartGlobalConfig("kart-notification-service");
 // Notification is on the STANDARD sampling tier (design-decisions.md's Observability decision) -
 // not one of the four Order Saga 100%-trace-coverage services - so no extra sampler override.
 builder.AddKartObservability("kart-notification-service");
+
+// AddKartObservability's shared TracerProviderBuilder only subscribes "Npgsql" and
+// "Kart.Shared.Messaging.RabbitMq" (ObservabilityExtensions.cs) — this service's own
+// NotificationTelemetry.ActivitySource ("Kart.Notification", used by every consumer hosted
+// service's manual RabbitMQ-consume span) was never added, so ActivitySource.StartActivity has
+// had no listener and has always silently returned null here — every trace this service should
+// have continued from an inbound RabbitMQ message has been dropped since that mechanism was
+// built, never caught because nothing asserts on Activity.Current in this service's own tests.
+// Found and fixed while verifying the User Registration, Login & Authentication Journey flow's
+// end-to-end trace in Tempo/Loki.
+builder.Services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddSource(NotificationTelemetry.ActivitySourceName));
 
 // /health/live: process is up, no dependency check. /health/ready: this service's job depends on
 // Postgres being reachable AND migrated (a connectable-but-unmigrated database, e.g. tonight's

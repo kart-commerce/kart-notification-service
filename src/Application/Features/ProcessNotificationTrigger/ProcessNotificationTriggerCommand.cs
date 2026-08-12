@@ -15,4 +15,5 @@ public sealed record ProcessNotificationTriggerCommand(
     Guid EventId,
     Guid UserId,
     string TriggeringEventType,
-    int RetryCount) : IRequest<ProcessNotificationTriggerResult>;
+    int RetryCount,
+    IReadOnlyDictionary<string, string>? SecureContent = null) : IRequest<ProcessNotificationTriggerResult>;
