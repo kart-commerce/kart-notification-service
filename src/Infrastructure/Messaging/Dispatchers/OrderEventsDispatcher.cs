@@ -17,11 +17,6 @@ namespace Kart.Notification.Infrastructure.Messaging.Dispatchers;
 /// </summary>
 public static class OrderEventsDispatcher
 {
-    // Which of order-service's own event types it tags as the customer-facing purchase journey vs.
-    // admin/back-office order management - mirrors kart-order-service's own
-    // OutboxRelayHostedService.ShoppingJourneyEventTypes exactly (checkpoint-logging-standard.md:
-    // this service's Flow tag per consumed message should reuse the originating flow already
-    // determined upstream, not guess a new one).
     private static readonly HashSet<string> ShoppingJourneyEventTypes = [TriggeringEventType.OrderCreated, TriggeringEventType.OrderConfirmed];
 
     public static async Task<NotificationDispatchOutcome> DispatchAsync(

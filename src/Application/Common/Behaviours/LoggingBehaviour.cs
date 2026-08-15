@@ -9,12 +9,6 @@ namespace Kart.Notification.Application.Common.Behaviours;
 /// tagged with its own name and duration. Exceptions are intentionally left unlogged here and
 /// rethrown as-is - logged once, at the true boundary (the Api layer's global exception handler
 /// wired via `Kart.Shared.ErrorHandling`), not duplicated at every pipeline layer.
-///
-/// Checkpoint-logging taxonomy stage 3 ("&lt;Command&gt;HandlerStarted", first line inside
-/// Handle()) generalized here rather than duplicated in every handler - this behavior already
-/// wraps every MediatR request, so it's the one place that's true by construction instead of by
-/// every handler author remembering to add it (mirrors kart-identity-service's own
-/// LoggingBehaviour).
 /// </summary>
 public sealed class LoggingBehaviour<TRequest, TResponse>(ILogger<LoggingBehaviour<TRequest, TResponse>> logger)
     : IPipelineBehavior<TRequest, TResponse>
@@ -28,16 +22,10 @@ public sealed class LoggingBehaviour<TRequest, TResponse>(ILogger<LoggingBehavio
         var requestName = typeof(TRequest).Name;
         var stopwatch = Stopwatch.StartNew();
 
-        logger.LogInformation(
-            "Stage {Stage}: {RequestName} handler started",
-            $"{requestName}HandlerStarted",
-            requestName);
-
         var response = await next();
 
         logger.LogInformation(
-            "Stage {Stage}: {RequestName} completed in {ElapsedMilliseconds}ms",
-            $"{requestName}Completed",
+            "{RequestName} completed in {ElapsedMilliseconds}ms",
             requestName,
             stopwatch.ElapsedMilliseconds);
 

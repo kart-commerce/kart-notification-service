@@ -12,9 +12,6 @@ namespace Kart.Notification.Infrastructure.Messaging.Dispatchers;
 /// <summary>NOTIF-5's three Tier-1 payment events, sharing `notification.payment-events.queue` per the manifest's `payment.*` wildcard binding.</summary>
 public static class PaymentEventsDispatcher
 {
-    // Mirrors kart-payment-service's own OutboxRelayHostedService/ReadModelProjectionConsumerHostedService
-    // ShoppingJourneyEventTypes exactly - PaymentCompleted/PaymentFailed are the customer-facing
-    // purchase-journey checkpoints; RefundIssued is the fraud/payment-processing flow's own event.
     private static readonly HashSet<string> ShoppingJourneyEventTypes = [TriggeringEventType.PaymentCompleted, TriggeringEventType.PaymentFailed];
 
     public static async Task<NotificationDispatchOutcome> DispatchAsync(

@@ -15,9 +15,6 @@ public static class ShippingEventsDispatcher
     public static async Task<NotificationDispatchOutcome> DispatchAsync(
         string routingKey, ReadOnlyMemory<byte> body, IServiceProvider sp, int retryCount, CancellationToken cancellationToken)
     {
-        // business-flows.md flow #8 "Shipping, Warehouse & Fulfillment" - no upstream service has
-        // instrumented this flow yet (checkpoint-logging-standard.md rollout table), so there is no
-        // originating literal to reuse; derived directly from that flow's own title.
         using var _ = KartFlowContext.Push(FlowNames.ShippingWarehouseFulfillment);
 
         var logger = sp.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(ShippingEventsDispatcher));

@@ -7,12 +7,6 @@ namespace Kart.Notification.Application.Common.Behaviours;
 /// <summary>
 /// Runs every registered FluentValidation validator for the incoming request before its handler
 /// executes, aggregating all failures into a single <see cref="ValidationException"/>.
-///
-/// Checkpoint-logging taxonomy stage 4 ("&lt;Rule&gt;ValidationFailed", logged at Warning with the
-/// reason before throwing) generalized here for every FluentValidation validator on the platform,
-/// rather than duplicated per handler - the ValidationException itself is still logged once more,
-/// generically, at the API/consumer boundary; this line is the one that's greppable by Stage and
-/// carries the actual field-level reasons (mirrors kart-identity-service's own ValidationBehaviour).
 /// </summary>
 public sealed class ValidationBehaviour<TRequest, TResponse>(
     IEnumerable<IValidator<TRequest>> validators,

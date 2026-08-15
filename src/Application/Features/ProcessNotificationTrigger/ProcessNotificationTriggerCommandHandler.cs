@@ -28,8 +28,6 @@ public sealed class ProcessNotificationTriggerCommandHandler(
             channels.Add(Channel.Push);
         }
 
-        // Checkpoint-logging taxonomy stage 5 (DecisionBranch): which channels this triggering
-        // event is a candidate for - the "Select Channel" step of business-flows.md flow #10.
         logger.LogInformation(
             "Stage {Stage}: channels {Channels} selected for eventId {EventId} triggeringEventType {TriggeringEventType}",
             "ChannelsSelected", channels, request.EventId, request.TriggeringEventType);
@@ -52,8 +50,6 @@ public sealed class ProcessNotificationTriggerCommandHandler(
                 continue;
             }
 
-            // Stage 6/7 (EntityPersisted): the INSERT ... ON CONFLICT DO NOTHING RETURNING above is
-            // this row's one persist point - `outcome` non-null means it was just inserted.
             logger.LogInformation(
                 "Stage {Stage}: notification attempt persisted for eventId {EventId} channel {Channel} status {Outcome}",
                 "NotificationAttemptPersisted", request.EventId, channel, outcome);
@@ -114,9 +110,6 @@ public sealed class ProcessNotificationTriggerCommandHandler(
             }
         }
 
-        // Stage 12 (FlowStepCompleted): terminal line for this service's participation in whichever
-        // upstream flow triggered this event (Flow tag already ambient from the dispatcher's
-        // KartFlowContext.Push).
         logger.LogInformation(
             "Stage {Stage}: notification trigger {TriggeringEventType} processing completed for eventId {EventId}, needsRetry={NeedsRetry}, anyExhausted={AnyExhausted}",
             "NotificationTriggerProcessCompleted", request.TriggeringEventType, request.EventId, needsRetry, anyExhausted);
