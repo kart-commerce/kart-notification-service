@@ -13,8 +13,8 @@ public sealed class PushChannelDeliveryAdapter(ILogger<PushChannelDeliveryAdapte
     protected override Task<bool> TrySendAsync(NotificationDeliveryContext context, CancellationToken cancellationToken)
     {
         logger.LogInformation(
-            "[simulated] Push sent for eventId={EventId} userId={UserId} triggeringEventType={TriggeringEventType}",
-            context.EventId, context.UserId, context.TriggeringEventType);
+            "Stage {Stage}: [simulated] Push sent for eventId={EventId} userId={UserId} triggeringEventType={TriggeringEventType}",
+            "PushDeliverySucceeded", context.EventId, context.UserId, context.TriggeringEventType);
         return Task.FromResult(true);
     }
 }

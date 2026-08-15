@@ -47,6 +47,10 @@ public sealed class NotificationSentPublisher(
             properties.ContentType = "application/json";
 
             model.BasicPublish(exchange, routingKey, properties, body);
+
+            logger.LogInformation(
+                "Stage {Stage}: NotificationSent published to {Exchange}/{RoutingKey} for user {UserId} channel {Channel} status {Status}",
+                "NotificationSentPublished", exchange, routingKey, userId, channel, status);
         }
         catch (Exception ex)
         {

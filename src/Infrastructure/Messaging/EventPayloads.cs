@@ -16,6 +16,10 @@ public sealed record DeliveryStatusUpdatedPayload(Guid EventId, string TrackingI
 
 public sealed record UserRegisteredPayload(Guid EventId, Guid UserId);
 
+public sealed record OtpCodeRequestedPayload(Guid EventId, Guid UserId, string Code);
+
+public sealed record PasswordResetRequestedPayload(Guid EventId, Guid UserId, string ResetLink);
+
 public sealed record WishlistPriceAlertTriggeredPayload(Guid EventId, Guid UserId);
 
 /// <summary>

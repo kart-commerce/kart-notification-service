@@ -66,6 +66,12 @@ public static class TriggeringEventCatalog
 
         [TriggeringEventType.UserRegistered] = new(TriggeringEventType.UserRegistered, CriticalityTier.Tier2, NotificationCategory.Account, IncludesSms: false, UserIdResolution.Direct),
 
+        // Time-sensitive account-security events (User Registration, Login & Authentication
+        // Journey) — Tier2 (3 attempts, not paged): important to the one user waiting on it, but
+        // not a Tier1 money-moving event worth paging on-call over a single failed send.
+        [TriggeringEventType.OtpCodeRequested] = new(TriggeringEventType.OtpCodeRequested, CriticalityTier.Tier2, NotificationCategory.Account, IncludesSms: false, UserIdResolution.Direct),
+        [TriggeringEventType.PasswordResetRequested] = new(TriggeringEventType.PasswordResetRequested, CriticalityTier.Tier2, NotificationCategory.Account, IncludesSms: false, UserIdResolution.Direct),
+
         [TriggeringEventType.WishlistPriceAlertTriggered] = new(TriggeringEventType.WishlistPriceAlertTriggered, CriticalityTier.Tier3, NotificationCategory.Marketing, IncludesSms: false, UserIdResolution.Direct),
     };
 

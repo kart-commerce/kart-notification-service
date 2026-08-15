@@ -19,8 +19,20 @@ public sealed class EmailChannelDeliveryAdapter(ILogger<EmailChannelDeliveryAdap
     protected override Task<bool> TrySendAsync(NotificationDeliveryContext context, CancellationToken cancellationToken)
     {
         logger.LogInformation(
-            "[simulated] Email sent for eventId={EventId} userId={UserId} triggeringEventType={TriggeringEventType}",
-            context.EventId, context.UserId, context.TriggeringEventType);
+            "Stage {Stage}: email delivery attempted for eventId={EventId} userId={UserId} triggeringEventType={TriggeringEventType}",
+            "EmailDeliveryAttempted", context.EventId, context.UserId, context.TriggeringEventType);
+
+        if (context.SecureContent is { Count: > 0 } secureContent)
+        {
+            logger.LogInformation(
+                "Stage {Stage}: [simulated] email sent for eventId={EventId} userId={UserId} triggeringEventType={TriggeringEventType} secureContent={SecureContent}",
+                "EmailDeliverySucceeded", context.EventId, context.UserId, context.TriggeringEventType, secureContent);
+            return Task.FromResult(true);
+        }
+
+        logger.LogInformation(
+            "Stage {Stage}: [simulated] email sent for eventId={EventId} userId={UserId} triggeringEventType={TriggeringEventType}",
+            "EmailDeliverySucceeded", context.EventId, context.UserId, context.TriggeringEventType);
         return Task.FromResult(true);
     }
 }

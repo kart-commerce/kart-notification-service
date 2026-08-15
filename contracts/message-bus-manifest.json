@@ -72,7 +72,9 @@
       "name": "notification.identity-events.queue",
       "durable": true,
       "bindings": [
-        { "exchange": "identity.exchange", "routingKey": "identity.user.registered" }
+        { "exchange": "identity.exchange", "routingKey": "identity.user.registered" },
+        { "exchange": "identity.exchange", "routingKey": "identity.otp.code-requested" },
+        { "exchange": "identity.exchange", "routingKey": "identity.password-reset.requested" }
       ],
       "deadLetter": { "exchange": "notification.dlx", "routingKey": "notification.identity-events.dlq" },
       "retryLadder": {
