@@ -13,8 +13,8 @@ public sealed class SmsChannelDeliveryAdapter(ILogger<SmsChannelDeliveryAdapter>
     protected override Task<bool> TrySendAsync(NotificationDeliveryContext context, CancellationToken cancellationToken)
     {
         logger.LogInformation(
-            "[simulated] SMS sent for eventId={EventId} userId={UserId} triggeringEventType={TriggeringEventType}",
-            context.EventId, context.UserId, context.TriggeringEventType);
+            "Stage {Stage}: [simulated] SMS sent for eventId={EventId} userId={UserId} triggeringEventType={TriggeringEventType}",
+            "SmsDeliverySucceeded", context.EventId, context.UserId, context.TriggeringEventType);
         return Task.FromResult(true);
     }
 }

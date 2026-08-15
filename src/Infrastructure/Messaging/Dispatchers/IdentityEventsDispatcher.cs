@@ -30,6 +30,7 @@ public static class IdentityEventsDispatcher
             {
                 var payload = DispatcherSupport.Deserialize<UserRegisteredPayload>(body);
                 logger.LogInformation("Stage {Stage}: UserRegistered consumed by notification-service for user {UserId}", "NotificationTriggerConsumed", payload.UserId);
+                logger.LogInformation("Stage {Stage}: dispatching ProcessNotificationTriggerCommand for eventId {EventId} user {UserId}", "ProcessNotificationTriggerCommandDispatched", payload.EventId, payload.UserId);
                 var result = await sender.Send(
                     new ProcessNotificationTriggerCommand(payload.EventId, payload.UserId, TriggeringEventType.UserRegistered, retryCount), cancellationToken);
                 return result.ToOutcome();
@@ -40,6 +41,7 @@ public static class IdentityEventsDispatcher
                 var payload = DispatcherSupport.Deserialize<OtpCodeRequestedPayload>(body);
                 logger.LogInformation("Stage {Stage}: OtpCodeRequested consumed by notification-service for user {UserId}", "NotificationTriggerConsumed", payload.UserId);
                 var secureContent = new Dictionary<string, string> { ["code"] = payload.Code };
+                logger.LogInformation("Stage {Stage}: dispatching ProcessNotificationTriggerCommand for eventId {EventId} user {UserId}", "ProcessNotificationTriggerCommandDispatched", payload.EventId, payload.UserId);
                 var result = await sender.Send(
                     new ProcessNotificationTriggerCommand(payload.EventId, payload.UserId, TriggeringEventType.OtpCodeRequested, retryCount, secureContent), cancellationToken);
                 return result.ToOutcome();
@@ -50,12 +52,14 @@ public static class IdentityEventsDispatcher
                 var payload = DispatcherSupport.Deserialize<PasswordResetRequestedPayload>(body);
                 logger.LogInformation("Stage {Stage}: PasswordResetRequested consumed by notification-service for user {UserId}", "NotificationTriggerConsumed", payload.UserId);
                 var secureContent = new Dictionary<string, string> { ["resetLink"] = payload.ResetLink };
+                logger.LogInformation("Stage {Stage}: dispatching ProcessNotificationTriggerCommand for eventId {EventId} user {UserId}", "ProcessNotificationTriggerCommandDispatched", payload.EventId, payload.UserId);
                 var result = await sender.Send(
                     new ProcessNotificationTriggerCommand(payload.EventId, payload.UserId, TriggeringEventType.PasswordResetRequested, retryCount, secureContent), cancellationToken);
                 return result.ToOutcome();
             }
 
             default:
+                logger.LogWarning("Stage {Stage}: unrecognized routing key {RoutingKey} on notification.identity-events.queue", "UnrecognizedRoutingKeyRejected", routingKey);
                 throw new InvalidOperationException($"Unrecognized routing key '{routingKey}' on notification.identity-events.queue.");
         }
     }
